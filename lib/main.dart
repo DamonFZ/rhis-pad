@@ -4,10 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/network/app_messenger.dart';
+import 'core/router/app_router.dart';
 import 'core/storage/app_preferences.dart';
 import 'core/theme/app_theme.dart';
-import 'features/auth/presentation/login_page.dart';
-import 'features/auth/presentation/session_acceptance_page.dart';
 import 'features/auth/providers/auth_controller.dart';
 
 Future<void> main() async {
@@ -31,16 +30,14 @@ class RhisPadApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(authUnauthorizedListenerProvider);
-    final isAuthenticated = ref.watch(
-      authControllerProvider.select((state) => state.isAuthenticated),
-    );
+    final router = ref.watch(appRouterProvider);
 
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'RHIS 康复工作台',
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: appScaffoldMessengerKey,
       theme: AppTheme.light,
-      home: isAuthenticated ? const SessionAcceptancePage() : const LoginPage(),
+      routerConfig: router,
     );
   }
 }
