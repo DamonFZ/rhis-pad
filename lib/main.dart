@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'core/network/app_messenger.dart';
+import 'core/storage/app_preferences.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/presentation/login_page.dart';
+import 'features/auth/presentation/session_acceptance_page.dart';
+import 'features/auth/providers/auth_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -10,26 +16,31 @@ Future<void> main() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
-  runApp(const ProviderScope(child: RhisPadApp()));
+  final preferences = await SharedPreferences.getInstance();
+  runApp(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+      child: const RhisPadApp(),
+    ),
+  );
 }
 
-class RhisPadApp extends StatelessWidget {
+class RhisPadApp extends ConsumerWidget {
   const RhisPadApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(authUnauthorizedListenerProvider);
+    final isAuthenticated = ref.watch(
+      authControllerProvider.select((state) => state.isAuthenticated),
+    );
+
     return MaterialApp(
       title: 'RHIS 康复工作台',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: appScaffoldMessengerKey,
       theme: AppTheme.light,
-      home: const Scaffold(
-        body: Center(
-          child: Text(
-            'RHIS 康复工作台',
-            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
-          ),
-        ),
-      ),
+      home: isAuthenticated ? const SessionAcceptancePage() : const LoginPage(),
     );
   }
 }

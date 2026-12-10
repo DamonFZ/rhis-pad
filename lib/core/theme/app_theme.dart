@@ -28,7 +28,6 @@ abstract final class AppTheme {
     final baseTextTheme = Typography.material2021().black.apply(
       bodyColor: AppColors.textPrimary,
       displayColor: AppColors.textPrimary,
-      fontSizeFactor: 1.05,
     );
 
     return ThemeData(
