@@ -74,6 +74,20 @@ class DioClient {
     return _unwrapObject(response);
   }
 
+  /// 返回解包后的原始 data，用于 data 为数组或 null 的接口。
+  Future<Object?> getRaw(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    bool skipAuth = false,
+  }) async {
+    final response = await _dio.get<dynamic>(
+      path,
+      queryParameters: queryParameters,
+      options: Options(extra: {'skip_auth': skipAuth}),
+    );
+    return _unwrap(response);
+  }
+
   Future<Map<String, dynamic>> postJson(
     String path, {
     Object? data,
@@ -84,6 +98,16 @@ class DioClient {
       data: data,
       options: Options(extra: {'skip_auth': skipAuth}),
     );
+    return _unwrapObject(response);
+  }
+
+  Future<Map<String, dynamic>> putJson(String path, {Object? data}) async {
+    final response = await _dio.put<dynamic>(path, data: data);
+    return _unwrapObject(response);
+  }
+
+  Future<Map<String, dynamic>> patchJson(String path, {Object? data}) async {
+    final response = await _dio.patch<dynamic>(path, data: data);
     return _unwrapObject(response);
   }
 
