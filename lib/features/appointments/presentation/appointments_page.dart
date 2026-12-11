@@ -140,68 +140,82 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Text('预约看板', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(width: 12),
-              SegmentedButton<_ViewMode>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(
-                    value: _ViewMode.day,
-                    label: Text('日'),
-                    icon: Icon(Icons.view_day_outlined),
+          Builder(
+            builder: (context) {
+              final topRow = Row(
+                children: [
+                  Text('预约看板',
+                      style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(width: 12),
+                  SegmentedButton<_ViewMode>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(
+                        value: _ViewMode.day,
+                        label: Text('日'),
+                        icon: Icon(Icons.view_day_outlined),
+                      ),
+                      ButtonSegment(
+                        value: _ViewMode.week,
+                        label: Text('周'),
+                        icon: Icon(Icons.view_week_outlined),
+                      ),
+                    ],
+                    selected: {_view},
+                    onSelectionChanged: (set) =>
+                        setState(() => _view = set.first),
                   ),
-                  ButtonSegment(
-                    value: _ViewMode.week,
-                    label: Text('周'),
-                    icon: Icon(Icons.view_week_outlined),
+                  if (isTablet)
+                    const Spacer()
+                  else
+                    const SizedBox(width: 16),
+                  IconButton(
+                    tooltip: '上一周',
+                    onPressed: () => _shiftWeek(-1),
+                    icon: const Icon(Icons.chevron_left),
+                  ),
+                  TextButton(onPressed: _goToday, child: const Text('今天')),
+                  IconButton(
+                    tooltip: '下一周',
+                    onPressed: () => _shiftWeek(1),
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                  SizedBox(width: isTablet ? 12 : 8),
+                  SizedBox(
+                    width: isTablet ? 170 : 140,
+                    child: DropdownButtonFormField<int>(
+                      isDense: true,
+                      initialValue: _filterTherapist,
+                      decoration: const InputDecoration(
+                        isCollapsed: true,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                        hintText: '全部康复师',
+                      ),
+                      items: [
+                        const DropdownMenuItem<int>(
+                          value: null,
+                          child: Text('全部康复师'),
+                        ),
+                        for (final e in employees)
+                          DropdownMenuItem<int>(value: e.id, child: Text(e.name)),
+                      ],
+                      onChanged: (value) {
+                        setState(() => _filterTherapist = value);
+                        _reload();
+                      },
+                    ),
                   ),
                 ],
-                selected: {_view},
-                onSelectionChanged: (set) => setState(() => _view = set.first),
-              ),
-              const Spacer(),
-              IconButton(
-                tooltip: '上一周',
-                onPressed: () => _shiftWeek(-1),
-                icon: const Icon(Icons.chevron_left),
-              ),
-              TextButton(onPressed: _goToday, child: const Text('今天')),
-              IconButton(
-                tooltip: '下一周',
-                onPressed: () => _shiftWeek(1),
-                icon: const Icon(Icons.chevron_right),
-              ),
-              SizedBox(width: isTablet ? 12 : 8),
-              SizedBox(
-                width: isTablet ? 170 : 140,
-                child: DropdownButtonFormField<int>(
-                  isDense: true,
-                  initialValue: _filterTherapist,
-                  decoration: const InputDecoration(
-                    isCollapsed: true,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 10,
-                    ),
-                    hintText: '全部康复师',
-                  ),
-                  items: [
-                    const DropdownMenuItem<int>(
-                      value: null,
-                      child: Text('全部康复师'),
-                    ),
-                    for (final e in employees)
-                      DropdownMenuItem<int>(value: e.id, child: Text(e.name)),
-                  ],
-                  onChanged: (value) {
-                    setState(() => _filterTherapist = value);
-                    _reload();
-                  },
-                ),
-              ),
-            ],
+              );
+              if (isTablet) return topRow;
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: topRow,
+              );
+            },
           ),
           const SizedBox(height: 8),
           SingleChildScrollView(
@@ -221,7 +235,7 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
                           .read(anonymousOrderEntryProvider)!(context),
                   icon: const Icon(Icons.add_task_outlined),
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.primary.withOpacity(0.08),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.08),
                   ),
                 ),
                 IconButton(
@@ -232,7 +246,7 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
                           .read(consumptionRecordsEntryProvider)!(context),
                   icon: const Icon(Icons.receipt_long_outlined),
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.primary.withOpacity(0.08),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.08),
                   ),
                 ),
               ],

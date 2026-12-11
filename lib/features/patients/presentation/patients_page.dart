@@ -137,7 +137,7 @@ class _PatientsPageState extends ConsumerState<PatientsPage> {
                       : () => anonymousLauncher(context),
                   icon: const Icon(Icons.add_task_outlined),
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.primary.withOpacity(0.08),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.08),
                   ),
                 ),
                 IconButton(
@@ -147,7 +147,7 @@ class _PatientsPageState extends ConsumerState<PatientsPage> {
                       : () => recordsLauncher(context),
                   icon: const Icon(Icons.receipt_long_outlined),
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.primary.withOpacity(0.08),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.08),
                   ),
                 ),
                 IconButton(
@@ -155,7 +155,7 @@ class _PatientsPageState extends ConsumerState<PatientsPage> {
                   onPressed: _createPatient,
                   icon: const Icon(Icons.person_add_outlined),
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.primary.withOpacity(0.08),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.08),
                   ),
                 ),
               ],
@@ -234,7 +234,7 @@ class _PatientCard extends StatelessWidget {
     final extra = patient.activePackages.length - badges.length;
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
-      color: selected ? AppColors.primary.withOpacity(0.08) : null,
+      color: selected ? AppColors.primary.withValues(alpha: 0.08) : null,
       child: ListTile(
         onTap: onTap,
         leading: CircleAvatar(
@@ -329,7 +329,7 @@ class _PackageBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(0.12),
+        color: AppColors.primary.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
