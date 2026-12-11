@@ -9,6 +9,8 @@ import 'package:rhis_pad/core/storage/app_preferences.dart';
 import 'package:rhis_pad/features/auth/data/auth_api.dart';
 import 'package:rhis_pad/features/auth/models/auth_models.dart';
 import 'package:rhis_pad/features/dictionaries/data/dictionary_api.dart';
+import 'package:rhis_pad/features/patients/data/patients_api.dart';
+import 'package:rhis_pad/features/patients/models/patient_models.dart';
 import 'package:rhis_pad/main.dart';
 
 void main() {
@@ -37,6 +39,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(preferences),
           authApiProvider.overrideWithValue(_FakeAuthApi(session)),
           dictionaryApiProvider.overrideWithValue(_FakeDictionaryApi()),
+          patientsApiProvider.overrideWithValue(_FakePatientsApi()),
         ],
         child: const RhisPadApp(),
       ),
@@ -50,7 +53,7 @@ void main() {
     await tester.tap(find.text('客户档案').first);
     await tester.pump();
     expect(find.text('客户档案').last, findsOneWidget);
-    expect(find.textContaining('客户搜索、详情、建档'), findsOneWidget);
+    expect(find.textContaining('搜索姓名'), findsOneWidget);
 
     await tester.tap(find.byType(Switch));
     await tester.pump();
@@ -111,4 +114,59 @@ class _FakeDictionaryApi implements DictionaryApi {
     'appointment_statuses': <dynamic>[],
     'consumption_source_types': <dynamic>[],
   };
+}
+
+class _FakePatientsApi implements PatientsApi {
+  @override
+  Future<PatientListResponse> list({
+    String keyword = '',
+    int page = 1,
+    int perPage = 20,
+  }) async {
+    return PatientListResponse(
+      list: const [],
+      pagination: const Pagination(
+        currentPage: 1,
+        perPage: 20,
+        total: 0,
+        totalPages: 1,
+        hasMore: false,
+      ),
+    );
+  }
+
+  @override
+  Future<PatientDetailResponse> detail(int id) async {
+    return PatientDetailResponse(
+      patient: const PatientSummary(id: 1, patientId: 'P001', name: '测试客户'),
+      packages: const [],
+      recentConsumptions: const [],
+    );
+  }
+
+  @override
+  Future<PatientSummary> create(CreatePatientRequest request) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<PatientPackage> purchase({
+    required int patientId,
+    required int rehabPackageId,
+    required List<int> salesEmployeeIds,
+    required int salesType,
+    String? purchaseDate,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<PatientPackage> upgrade({
+    required int patientId,
+    required int packageId,
+    required int rehabPackageId,
+    required List<int> salesEmployeeIds,
+    required int salesType,
+    int? usedSessions,
+    String? diff,
+  }) async =>
+      throw UnimplementedError();
 }

@@ -1,4 +1,5 @@
 import '../../../core/network/json_value.dart';
+import '../../consumptions/models/consumption_models.dart';
 
 /// 客户列表 / 详情中出现的有效或历史套餐。
 class PatientPackage {
@@ -197,3 +198,61 @@ class PatientListResponse {
     );
   }
 }
+
+class PatientDetailResponse {
+  const PatientDetailResponse({
+    required this.patient,
+    required this.packages,
+    required this.recentConsumptions,
+  });
+
+  final PatientSummary patient;
+  final List<PatientPackage> packages;
+  final List<ConsumptionRecord> recentConsumptions;
+
+  factory PatientDetailResponse.fromJson(Map<String, dynamic> json) {
+    return PatientDetailResponse(
+      patient: PatientSummary.fromJson(
+        asJsonMap(json['patient']) ?? const {},
+      ),
+      packages: readObjectList(
+        json['packages'],
+      ).map(PatientPackage.fromJson).toList(growable: false),
+      recentConsumptions: readObjectList(
+        json['recent_consumptions'],
+      ).map(ConsumptionRecord.fromJson).toList(growable: false),
+    );
+  }
+}
+
+class CreatePatientRequest {
+  const CreatePatientRequest({
+    required this.name,
+    this.patientId,
+    this.phone,
+    this.joinDate,
+    this.membershipNo,
+    this.initialSymptoms,
+  });
+
+  final String name;
+  final String? patientId;
+  final String? phone;
+  final String? joinDate;
+  final String? membershipNo;
+  final String? initialSymptoms;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      if (patientId != null && patientId!.isNotEmpty) 'patient_id': patientId,
+      if (phone != null && phone!.isNotEmpty) 'phone': phone,
+      if (joinDate != null && joinDate!.isNotEmpty) 'join_date': joinDate,
+      if (membershipNo != null && membershipNo!.isNotEmpty)
+        'membership_no': membershipNo,
+      if (initialSymptoms != null && initialSymptoms!.isNotEmpty)
+        'initial_symptoms': initialSymptoms,
+    };
+  }
+}
+
