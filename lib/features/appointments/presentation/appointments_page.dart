@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/breakpoints.dart';
 import '../../../core/utils/date_time_utils.dart';
+import '../../consumptions/providers/consumption_entries.dart';
 import '../../dictionaries/providers/dictionary_controller.dart';
 import '../models/appointment_models.dart';
 import '../providers/appointments_controller.dart';
@@ -211,6 +212,29 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
                 _statusChip(1, '已预约'),
                 _statusChip(2, '已履约'),
                 _statusChip(0, '已取消'),
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: '无档案体验开单',
+                  onPressed: ref.watch(anonymousOrderEntryProvider) == null
+                      ? null
+                      : () => ref
+                          .read(anonymousOrderEntryProvider)!(context),
+                  icon: const Icon(Icons.add_task_outlined),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.primary.withOpacity(0.08),
+                  ),
+                ),
+                IconButton(
+                  tooltip: '划扣记录',
+                  onPressed: ref.watch(consumptionRecordsEntryProvider) == null
+                      ? null
+                      : () => ref
+                          .read(consumptionRecordsEntryProvider)!(context),
+                  icon: const Icon(Icons.receipt_long_outlined),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.primary.withOpacity(0.08),
+                  ),
+                ),
               ],
             ),
           ),

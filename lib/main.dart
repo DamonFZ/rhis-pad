@@ -7,13 +7,30 @@ import 'core/router/app_router.dart';
 import 'core/storage/app_preferences.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/providers/auth_controller.dart';
+import 'features/consumptions/presentation/anonymous_order_dialog.dart';
+import 'features/consumptions/presentation/consumption_records_dialog.dart';
+import 'features/consumptions/presentation/quick_deduct_dialog.dart';
+import 'features/consumptions/providers/consumption_entries.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final preferences = await SharedPreferences.getInstance();
   runApp(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(preferences)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(preferences),
+        quickDeductEntryProvider.overrideWith(
+          (ref) =>
+              (context, patient) =>
+                  showQuickDeductDialog(context, patient: patient),
+        ),
+        anonymousOrderEntryProvider.overrideWith(
+          (ref) => (context) => showAnonymousOrderDialog(context),
+        ),
+        consumptionRecordsEntryProvider.overrideWith(
+          (ref) => (context) => showConsumptionRecordsDialog(context),
+        ),
+      ],
       child: const RhisPadApp(),
     ),
   );

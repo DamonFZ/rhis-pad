@@ -102,6 +102,7 @@ class _PatientsPageState extends ConsumerState<PatientsPage> {
   Widget _buildListPane(PatientsListState state) {
     final demo = ref.watch(demoModeControllerProvider.select((s) => s.enabled));
     final anonymousLauncher = ref.watch(anonymousOrderEntryProvider);
+    final recordsLauncher = ref.watch(consumptionRecordsEntryProvider);
 
     return Scaffold(
       body: Column(
@@ -135,6 +136,16 @@ class _PatientsPageState extends ConsumerState<PatientsPage> {
                       ? null
                       : () => anonymousLauncher(context),
                   icon: const Icon(Icons.add_task_outlined),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.primary.withOpacity(0.08),
+                  ),
+                ),
+                IconButton(
+                  tooltip: '划扣记录',
+                  onPressed: recordsLauncher == null
+                      ? null
+                      : () => recordsLauncher(context),
+                  icon: const Icon(Icons.receipt_long_outlined),
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.primary.withOpacity(0.08),
                   ),

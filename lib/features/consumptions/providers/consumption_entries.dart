@@ -16,3 +16,9 @@ typedef AnonymousOrderLauncher = Future<void> Function(BuildContext context);
 
 final anonymousOrderEntryProvider =
     Provider<AnonymousOrderLauncher?>((ref) => null);
+
+/// 打开「今日/近期划扣记录」的入口。默认空，由划扣模块在应用根覆写。
+typedef ConsumptionRecordsLauncher = Future<void> Function(BuildContext context);
+
+final consumptionRecordsEntryProvider =
+    Provider<ConsumptionRecordsLauncher?>((ref) => null);
