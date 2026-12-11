@@ -7,6 +7,7 @@ import '../../../core/demo_mode/demo_mode_controller.dart';
 import '../../../core/demo_mode/pin_unlock_dialog.dart';
 import '../../../core/providers/connection_status_provider.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/breakpoints.dart';
 import '../../auth/providers/auth_controller.dart';
 import '../../dictionaries/providers/dictionary_controller.dart';
 
@@ -90,6 +91,13 @@ class WorkbenchShell extends ConsumerWidget {
     await showPinUnlockDialog(context);
   }
 
+  void _goTo(BuildContext context, int index) {
+    final path = workbenchDestinations[index].path;
+    if (path != currentLocation) {
+      context.go(path);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final demoEnabled = ref.watch(
@@ -100,8 +108,15 @@ class WorkbenchShell extends ConsumerWidget {
     final connection = ref.watch(connectionStatusProvider);
     final selectedIndex = _selectedIndex;
 
+    final isTablet = Breakpoints.isTablet(context);
+    final showNav = !demoEnabled;
+    final showRail = showNav && isTablet;
+    final showBottomBar = showNav && !isTablet;
+
     return Scaffold(
       body: SafeArea(
+        top: true,
+        bottom: false,
         child: Column(
           children: [
             _TopStatusBar(
@@ -109,6 +124,7 @@ class WorkbenchShell extends ConsumerWidget {
               connection: connection,
               isRefreshing: dictionary.isLoading || auth.isRefreshing,
               isDemoMode: demoEnabled,
+              compact: !isTablet,
               onRefresh: () => ref
                   .read(authControllerProvider.notifier)
                   .refreshDictionaries(),
@@ -123,9 +139,9 @@ class WorkbenchShell extends ConsumerWidget {
             Expanded(
               child: Row(
                 children: [
-                  if (!demoEnabled) ...[
+                  if (showRail) ...[
                     NavigationRail(
-                      minWidth: 108,
+                      minWidth: 104,
                       labelType: NavigationRailLabelType.all,
                       selectedIndex: selectedIndex,
                       groupAlignment: -0.72,
@@ -134,8 +150,8 @@ class WorkbenchShell extends ConsumerWidget {
                         child: Column(
                           children: [
                             Container(
-                              width: 46,
-                              height: 46,
+                              width: 44,
+                              height: 44,
                               decoration: BoxDecoration(
                                 color: AppColors.primary,
                                 borderRadius: BorderRadius.circular(14),
@@ -143,7 +159,7 @@ class WorkbenchShell extends ConsumerWidget {
                               child: const Icon(
                                 Icons.health_and_safety,
                                 color: Colors.white,
-                                size: 28,
+                                size: 26,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -159,12 +175,7 @@ class WorkbenchShell extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      onDestinationSelected: (index) {
-                        final path = workbenchDestinations[index].path;
-                        if (path != currentLocation) {
-                          context.go(path);
-                        }
-                      },
+                      onDestinationSelected: (index) => _goTo(context, index),
                       destinations: [
                         for (final destination in workbenchDestinations)
                           NavigationRailDestination(
@@ -187,6 +198,27 @@ class WorkbenchShell extends ConsumerWidget {
           ],
         ),
       ),
+      bottomNavigationBar: showBottomBar
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Divider(height: 1),
+                NavigationBar(
+                  selectedIndex: selectedIndex,
+                  height: 64,
+                  onDestinationSelected: (index) => _goTo(context, index),
+                  destinations: [
+                    for (final destination in workbenchDestinations)
+                      NavigationDestination(
+                        icon: Icon(destination.icon),
+                        selectedIcon: Icon(destination.selectedIcon),
+                        label: destination.label,
+                      ),
+                  ],
+                ),
+              ],
+            )
+          : null,
     );
   }
 }
@@ -197,6 +229,7 @@ class _TopStatusBar extends StatelessWidget {
     required this.connection,
     required this.isRefreshing,
     required this.isDemoMode,
+    required this.compact,
     required this.onRefresh,
     required this.onDemoToggle,
     required this.onExitDemo,
@@ -208,6 +241,7 @@ class _TopStatusBar extends StatelessWidget {
   final ConnectionStatus connection;
   final bool isRefreshing;
   final bool isDemoMode;
+  final bool compact;
   final VoidCallback onRefresh;
   final ValueChanged<bool> onDemoToggle;
   final VoidCallback onExitDemo;
@@ -216,90 +250,124 @@ class _TopStatusBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final titleStyle = TextStyle(
+      fontSize: compact ? 16 : 19,
+      fontWeight: FontWeight.w700,
+    );
+
     return Container(
-      height: 72,
+      height: compact ? 58 : 72,
       color: AppColors.surface,
-      padding: const EdgeInsets.symmetric(horizontal: 22),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 22),
       child: Row(
         children: [
           if (isDemoMode) ...[
             const Icon(Icons.play_circle_outline, color: AppColors.primary),
-            const SizedBox(width: 10),
-            const Text(
+            SizedBox(width: compact ? 8 : 10),
+            Text(
               '客户演示模式',
               style: TextStyle(
                 color: AppColors.primary,
-                fontSize: 17,
+                fontSize: compact ? 15 : 17,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(width: 16),
-            const Text(
-              '仅展示当前业务视图',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-            ),
+            if (!compact) ...[
+              const SizedBox(width: 16),
+              const Text(
+                '仅展示当前业务视图',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
+              ),
+            ],
           ] else ...[
-            const Text(
-              '康复临床工作台',
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(width: 22),
+            Text('康复临床工作台', style: titleStyle),
+            SizedBox(width: compact ? 12 : 22),
             const Icon(
               Icons.tablet_android,
-              size: 20,
+              size: 18,
               color: AppColors.textSecondary,
             ),
-            const SizedBox(width: 7),
-            Text(
-              deviceName,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 15,
+            SizedBox(width: compact ? 5 : 7),
+            Flexible(
+              child: Text(
+                deviceName,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 14,
+                ),
               ),
             ),
           ],
           const Spacer(),
           _ConnectionPill(status: connection),
-          const SizedBox(width: 12),
+          SizedBox(width: compact ? 8 : 12),
           if (!isDemoMode) ...[
-            IconButton.outlined(
-              tooltip: '刷新字典',
-              onPressed: isRefreshing ? null : onRefresh,
-              icon: isRefreshing
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.sync),
-            ),
-            const SizedBox(width: 14),
+            if (!compact)
+              IconButton.outlined(
+                tooltip: '刷新字典',
+                onPressed: isRefreshing ? null : onRefresh,
+                icon: isRefreshing
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.sync),
+              ),
+            if (!compact) SizedBox(width: compact ? 8 : 14),
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  '客户演示模式',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                Text(
+                  '演示',
+                  style: TextStyle(
+                    fontSize: compact ? 13 : 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 4),
                 Switch(value: isDemoMode, onChanged: onDemoToggle),
               ],
             ),
-            const SizedBox(width: 6),
-            IconButton(
-              tooltip: '修改演示 PIN',
-              onPressed: onChangePin,
-              icon: const Icon(Icons.password_outlined),
-            ),
-            TextButton.icon(
-              onPressed: onLogout,
-              icon: const Icon(Icons.logout, size: 20),
-              label: const Text('退出登录'),
-            ),
+            if (!compact) ...[
+              const SizedBox(width: 6),
+              IconButton(
+                tooltip: '修改演示 PIN',
+                onPressed: onChangePin,
+                icon: const Icon(Icons.password_outlined),
+              ),
+              TextButton.icon(
+                onPressed: onLogout,
+                icon: const Icon(Icons.logout, size: 20),
+                label: const Text('退出登录'),
+              ),
+            ] else ...[
+              SizedBox(width: compact ? 2 : 0),
+              PopupMenuButton<String>(
+                tooltip: '更多',
+                icon: const Icon(Icons.more_vert),
+                onSelected: (value) {
+                  if (value == 'pin') {
+                    onChangePin();
+                  } else if (value == 'logout') {
+                    onLogout?.call();
+                  } else if (value == 'refresh') {
+                    onRefresh();
+                  }
+                },
+                itemBuilder: (_) => [
+                  const PopupMenuItem(value: 'refresh', child: Text('刷新字典')),
+                  const PopupMenuItem(value: 'pin', child: Text('修改演示 PIN')),
+                  const PopupMenuItem(value: 'logout', child: Text('退出登录')),
+                ],
+              ),
+            ],
           ] else ...[
             FilledButton.tonalIcon(
               onPressed: onExitDemo,
               icon: const Icon(Icons.lock_outline),
-              label: const Text('退出演示模式'),
+              label: Text(compact ? '退出演示' : '退出演示模式'),
             ),
           ],
         ],

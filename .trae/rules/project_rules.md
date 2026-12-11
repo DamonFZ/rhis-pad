@@ -16,12 +16,19 @@
 
 ## 技术栈规范
 
-- 使用 Flutter 开发，优先适配 Android Pad 横屏及 10–13 寸平板。
+- 使用 Flutter 开发，同时适配 Android 手机（竖屏/横屏）与 Android Pad（横屏/竖屏），覆盖 10–13 寸平板。
 - 状态管理使用 `flutter_riverpod`。
 - 路由使用 `go_router`。
 - 网络层使用 `dio`。
 - 本地存储使用 `shared_preferences`。
 - Model 层采用清晰、手写的 `fromJson` / `toJson`，避免重度依赖代码生成阻塞迭代。
+
+## 响应式与适配规范
+
+- 统一使用宽度断点判断布局：宽度 `>= 840dp` 视为平板/宽屏，采用平板双栏 + 左侧 `NavigationRail`；宽度 `< 840dp` 视为手机窄屏，采用单栏 + 底部 `NavigationBar`。断点常量统一从 `lib/core/theme/breakpoints.dart` 读取，禁止在页面中散落硬编码数值。
+- 所有 `Dialog` / `BottomSheet` / 长表单页面必须包裹 `SafeArea` + 可滚动容器（`SingleChildScrollView` 或 `ListView`），并通过 `ConstrainedBox` 限制最大宽度；严禁出现 `RenderFlex overflow` 黄色溢出。
+- 所有含输入框的页面必须正确处理软键盘弹起（`Scaffold.resizeToAvoidBottomInset` 默认为 true，搭配可滚动内容），聚焦输入框需可见、不被键盘遮挡。
+- 适配方向：允许手机与平板自由旋转（竖屏/横屏均可用），不在 `AndroidManifest.xml` 写死 `screenOrientation`，也不在 `main.dart` 调用 `SystemChrome.setPreferredOrientations` 锁死方向。
 
 ## 接口契约铁律
 

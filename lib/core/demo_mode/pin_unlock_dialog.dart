@@ -65,131 +65,169 @@ class _PinUnlockDialogState extends ConsumerState<PinUnlockDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final viewHeight = MediaQuery.sizeOf(context).height;
+    // 横屏或矮屏手机压缩数字键盘，确保 0–9、删除、清空都可点按。
+    final compact = viewHeight < 580;
+    final keyHeight = compact ? 42.0 : 52.0;
+    final keyFontSize = compact ? 18.0 : 20.0;
+    final rowSpacing = compact ? 6.0 : 10.0;
+    final outerPadding = compact ? 18.0 : 26.0;
+
     return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 430),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(30, 26, 30, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.lock_outline, color: AppColors.primary),
-                  const SizedBox(width: 10),
-                  Text(
-                    '退出客户演示模式',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: '取消',
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                '请输入 4 位门店管理 PIN 码',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 15),
-              ),
-              const SizedBox(height: 22),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(4, (index) {
-                  final filled = index < _pin.length;
-                  return Container(
-                    width: 54,
-                    height: 58,
-                    margin: const EdgeInsets.symmetric(horizontal: 7),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: _errorText == null
-                            ? (filled ? AppColors.primary : AppColors.outline)
-                            : AppColors.danger,
-                        width: filled ? 1.8 : 1,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: SafeArea(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(22, outerPadding, 22, outerPadding),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.lock_outline, color: AppColors.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '退出客户演示模式',
+                        style: Theme.of(context).textTheme.titleLarge,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    child: filled
-                        ? Container(
-                            width: 14,
-                            height: 14,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
-                            ),
-                          )
-                        : null,
-                  );
-                }),
-              ),
-              if (_errorText != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _errorText!,
-                  style: const TextStyle(color: AppColors.danger, fontSize: 14),
+                    IconButton(
+                      tooltip: '取消',
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
                 ),
-              ],
-              const SizedBox(height: 20),
-              for (final row in const [
-                ['1', '2', '3'],
-                ['4', '5', '6'],
-                ['7', '8', '9'],
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    children: [
-                      for (final digit in row)
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: _PinKey(
-                              label: digit,
-                              onPressed: () => _input(digit),
+                const SizedBox(height: 6),
+                const Text(
+                  '请输入 4 位门店管理 PIN 码',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 15,
+                  ),
+                ),
+                SizedBox(height: compact ? 14 : 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(4, (index) {
+                    final filled = index < _pin.length;
+                    return Container(
+                      width: compact ? 46 : 54,
+                      height: compact ? 50 : 58,
+                      margin: EdgeInsets.symmetric(horizontal: compact ? 5 : 7),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.background,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: _errorText == null
+                              ? (filled ? AppColors.primary : AppColors.outline)
+                              : AppColors.danger,
+                          width: filled ? 1.8 : 1,
+                        ),
+                      ),
+                      child: filled
+                          ? Container(
+                              width: 14,
+                              height: 14,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            )
+                          : null,
+                    );
+                  }),
+                ),
+                if (_errorText != null) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    _errorText!,
+                    style: const TextStyle(
+                      color: AppColors.danger,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+                SizedBox(height: compact ? 12 : 18),
+                for (final row in const [
+                  ['1', '2', '3'],
+                  ['4', '5', '6'],
+                  ['7', '8', '9'],
+                ])
+                  Padding(
+                    padding: EdgeInsets.only(bottom: rowSpacing),
+                    child: Row(
+                      children: [
+                        for (final digit in row)
+                          Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: compact ? 4 : 6,
+                              ),
+                              child: _PinKey(
+                                label: digit,
+                                height: keyHeight,
+                                fontSize: keyFontSize,
+                                onPressed: () => _input(digit),
+                              ),
                             ),
                           ),
+                      ],
+                    ),
+                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 4 : 6,
                         ),
-                    ],
-                  ),
+                        child: _PinKey(
+                          label: '清空',
+                          height: keyHeight,
+                          fontSize: keyFontSize,
+                          onPressed: () => setState(() {
+                            _pin = '';
+                            _errorText = null;
+                          }),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 4 : 6,
+                        ),
+                        child: _PinKey(
+                          label: '0',
+                          height: keyHeight,
+                          fontSize: keyFontSize,
+                          onPressed: () => _input('0'),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: compact ? 4 : 6,
+                        ),
+                        child: _PinKey(
+                          label: '删除',
+                          icon: Icons.backspace_outlined,
+                          height: keyHeight,
+                          fontSize: keyFontSize,
+                          onPressed: _delete,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: _PinKey(
-                        label: '清空',
-                        onPressed: () => setState(() {
-                          _pin = '';
-                          _errorText = null;
-                        }),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: _PinKey(label: '0', onPressed: () => _input('0')),
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: _PinKey(
-                        label: '删除',
-                        icon: Icons.backspace_outlined,
-                        onPressed: _delete,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -198,22 +236,30 @@ class _PinUnlockDialogState extends ConsumerState<PinUnlockDialog> {
 }
 
 class _PinKey extends StatelessWidget {
-  const _PinKey({required this.label, required this.onPressed, this.icon});
+  const _PinKey({
+    required this.label,
+    required this.onPressed,
+    required this.height,
+    required this.fontSize,
+    this.icon,
+  });
 
   final String label;
   final IconData? icon;
+  final double height;
+  final double fontSize;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 54,
+      height: height,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(72, 54),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          minimumSize: Size(64, height),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          textStyle: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600),
         ),
         child: icon == null
             ? Text(label)
